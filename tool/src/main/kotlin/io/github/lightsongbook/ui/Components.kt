@@ -32,6 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import com.thelightphone.sdk.SimpleLightScreen
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightBottomBarItem
@@ -192,4 +194,27 @@ fun HintText(text: String) {
         lighten = true,
         modifier = Modifier.padding(horizontal = 1f.gridUnitsAsDp(), vertical = 1f.gridUnitsAsDp()),
     )
+}
+
+/**
+ * Full-screen text entry. Uses LightOS' keyboard app when the phone has one, otherwise the
+ * SDK's own editor. [onText] only runs when the user confirms.
+ */
+fun SimpleLightScreen<*>.askText(
+    title: String,
+    initial: String,
+    submitLabel: String,
+    search: Boolean = false,
+    onText: (String) -> Unit,
+) {
+    editText(
+        title = title,
+        text = initial,
+        singleLine = true,
+        autoCapitalize = !search,
+        submitLabel = submitLabel,
+        submitIcon = if (search) LightIcons.SEARCH else LightIcons.ACCEPT,
+    ) { result ->
+        if (result is LightTextEditResult.Submitted) onText(result.text)
+    }
 }

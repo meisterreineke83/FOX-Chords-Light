@@ -1,11 +1,9 @@
 package io.github.lightsongbook.ui
 
-import androidx.compose.foundation.background
 import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -15,17 +13,11 @@ import androidx.lifecycle.viewModelScope
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
-import com.thelightphone.sdk.SimpleLightScreen
-import com.thelightphone.sdk.rememberKeyboardOptions
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightLazyScrollView
 import com.thelightphone.sdk.ui.LightText
-import com.thelightphone.sdk.ui.LightTextInputEditor
 import com.thelightphone.sdk.ui.LightTextVariant
-import com.thelightphone.sdk.ui.LightTheme
-import com.thelightphone.sdk.ui.LightThemeController
-import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import io.github.lightsongbook.core.Song
 import io.github.lightsongbook.core.SongbookRepository
@@ -63,10 +55,7 @@ class SongListScreen(sealedActivity: SealedLightActivity) :
             rightButton = LightBarButton.LightIcon(
                 icon = LightIcons.SEARCH,
                 onClick = {
-                    navigateTo(
-                        screenFactory = { TextEditorScreen(it, query) },
-                        resultCallback = { viewModel.query.value = it.trim() },
-                    )
+                    askText("Suche", query, "SUCHEN", search = true) { viewModel.query.value = it.trim() }
                 },
             ),
         ) {
@@ -102,36 +91,6 @@ class SongListScreen(sealedActivity: SealedLightActivity) :
                     }
                 }
             }
-        }
-    }
-}
-
-/** Full-screen keyboard for entering a search term or a name. */
-class TextEditorScreen(
-    sealedActivity: SealedLightActivity,
-    private val initial: String,
-    private val title: String = "Suche",
-    private val submitLabel: String = "SUCHEN",
-    private val isSearch: Boolean = true,
-) : SimpleLightScreen<String>(sealedActivity) {
-
-    @Composable
-    override fun Content() {
-        val textState = rememberTextFieldState(initial)
-        val themeColors by LightThemeController.colors.collectAsState()
-        val keyboardOptionsFlow = rememberKeyboardOptions()
-        LightTheme(colors = themeColors) {
-            LightTextInputEditor(
-                title = title,
-                state = textState,
-                keyboardOptionsFlow = keyboardOptionsFlow,
-                onSubmit = { result -> goBack(result.toString()) },
-                onBack = { goBack(null) },
-                submitLabel = submitLabel,
-                submitIcon = if (isSearch) LightIcons.SEARCH else LightIcons.ACCEPT,
-                singleLine = true,
-                modifier = Modifier.background(LightThemeTokens.colors.background),
-            )
         }
     }
 }

@@ -89,15 +89,12 @@ class SetListsScreen(sealedActivity: SealedLightActivity) :
     }
 
     private fun createSet() {
-        navigateTo(
-            screenFactory = { TextEditorScreen(it, "", title = "Neue Setlist", submitLabel = "ANLEGEN", isSearch = false) },
-            resultCallback = { name ->
-                if (name.isNotBlank()) {
-                    val id = SongbookRepository.createSet(name)
-                    navigateTo({ SetDetailScreen(it, id, startEditing = true) })
-                }
-            },
-        )
+        askText("Neue Setlist", "", "ANLEGEN") { name ->
+            if (name.isNotBlank()) {
+                val id = SongbookRepository.createSet(name)
+                navigateTo({ SetDetailScreen(it, id, startEditing = true) })
+            }
+        }
     }
 }
 
@@ -226,10 +223,7 @@ class SetDetailScreen(
     }
 
     private fun rename(current: String) {
-        navigateTo(
-            screenFactory = { TextEditorScreen(it, current, title = "Name der Setlist", submitLabel = "OK", isSearch = false) },
-            resultCallback = { name -> SongbookRepository.renameSet(setId, name) },
-        )
+        askText("Name der Setlist", current, "OK") { name -> SongbookRepository.renameSet(setId, name) }
     }
 
     @Composable
@@ -306,10 +300,7 @@ class SongPickerScreen(sealedActivity: SealedLightActivity) :
             rightButton = LightBarButton.LightIcon(
                 icon = LightIcons.SEARCH,
                 onClick = {
-                    navigateTo(
-                        screenFactory = { TextEditorScreen(it, query) },
-                        resultCallback = { viewModel.query.value = it.trim() },
-                    )
+                    askText("Suche", query, "SUCHEN", search = true) { viewModel.query.value = it.trim() }
                 },
             ),
         ) {

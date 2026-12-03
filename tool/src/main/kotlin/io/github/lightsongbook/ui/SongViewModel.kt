@@ -5,6 +5,7 @@ import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.audio.LightAudio
 import com.thelightphone.sdk.audio.LightAudioPlayer
+import com.thelightphone.sdk.audio.LightRepeatMode
 import io.github.lightsongbook.core.Audio
 import io.github.lightsongbook.core.ChordPro
 import io.github.lightsongbook.core.CrashLog
@@ -89,6 +90,18 @@ class SongViewModel(
         .flatMapLatest { it?.isPlaying ?: flowOf(false) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** The phone's media volume, 0..1. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val deviceVolume: StateFlow<Float> = player
+        .flatMapLatest { it?.deviceVolume ?: flowOf(0f) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0f)
+
+    /** Repeat the recording endlessly (for practising a song over and over). */
+    val repeat = MutableStateFlow(false)
+
+    /** True when ▶ started scrolling together with the recording. */
+    private var scrollFollowsAudio = false
+
     /** Playback speed of the recording (pitch stays the same). */
     val audioSpeed = MutableStateFlow(1.0f)
 
@@ -110,6 +123,18 @@ class SongViewModel(
     init {
         loadShift()
         loadAudio()
+        // when the recording stops by itself (headphones unplugged, end of the song),
+        // stop the scrolling that was started together with it
+        viewModelScope.launch {
+            var wasPlaying = false
+            audioPlaying.collect { now ->
+                if (wasPlaying && !now && playing.value && scrollFollowsAudio) {
+                    playing.value = false
+                    scrollFollowsAudio = false
+                }
+                wasPlaying = now
+            }
+        }
     }
 
     private fun item(i: Int = index.value): SongRequest.Item? = request.items.getOrNull(i)
@@ -215,16 +240,31 @@ class SongViewModel(
     /** Bottom ▶: scrolling and the recording (if any) start and stop together. */
     fun togglePlaying() {
         val start = !playing.value
-        playing.value = start
         val p = player.value
-        if (p != null && audioName.value != null) {
-            if (start) p.play() else p.pause()
+        val withAudio = p != null && audioName.value != null
+        scrollFollowsAudio = start && withAudio
+        playing.value = start
+        if (withAudio) {
+            if (start) p!!.play() else p!!.pause()
         }
     }
 
     /** Only the scrolling (tap on "SCROLL"). */
     fun toggleScrolling() {
+        scrollFollowsAudio = false
         playing.value = !playing.value
+    }
+
+    fun toggleRepeat() {
+        val on = !repeat.value
+        repeat.value = on
+        player.value?.repeatMode = if (on) LightRepeatMode.One else LightRepeatMode.Off
+    }
+
+    /** Changes the phone's media volume in steps of 10 %. */
+    fun changeVolume(delta: Int) {
+        val p = player.value ?: return
+        p.setDeviceVolume((deviceVolume.value + delta * 0.1f).coerceIn(0f, 1f))
     }
 
     fun stopPlaying() {
@@ -312,6 +352,7 @@ class SongViewModel(
             val p = existing ?: audio.newPlayer().also { player.value = it }
             p.setSource(file)
             p.speed = audioSpeed.value
+            p.repeatMode = if (repeat.value) LightRepeatMode.One else LightRepeatMode.Off
         }
     }
 

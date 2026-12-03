@@ -52,7 +52,9 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
 - **Übe-Aufnahmen:** MP3s (auch M4A, WAV, OGG, FLAC) genauso über den WLAN-Import hochladen. Heißt die
   Datei wie der Song (`Africa.mp3`, `Toto - Africa.mp3`), wird sie automatisch zugeordnet; sonst unter
   dem Song „AUFNAHME ZUORDNEN“. Im Song: `AUDIO` spielt/pausiert, `‹10` springt 10 Sekunden zurück,
-  `−` / `+` ändert das Tempo von 50 % bis 125 % ohne die Tonhöhe zu verändern. ▶ unten startet
+  `−` / `+` ändert das Tempo von 50 % bis 125 % ohne die Tonhöhe zu verändern. `↻` wiederholt die Aufnahme
+  endlos, `LAUT − / +` stellt die Lautstärke ein. Zieht man den Kopfhörer ab, pausiert die Musik –
+  und ein zusammen gestarteter Auto-Scroll hält mit an. ▶ unten startet
   Aufnahme und Auto-Scroll zusammen. Songs mit Aufnahme tragen in den Listen ein kleines ♪ im Kreis.
   Unter „AUFNAHMEN“ im Hauptmenü lassen sich Dateien löschen.
 - **Scrollen passend zur Aufnahme:** Läuft beim Auto-Scroll die MP3 mit (▶ unten startet beides), passt
@@ -141,7 +143,7 @@ Der Code liegt in [`tool/src/main/kotlin/io/github/lightsongbook`](tool/src/main
 
 `core/` kommt ohne Android aus; die Tests dazu liegen in `tool/src/test`.
 
-Der Rest des Repos ist die [Light SDK](https://github.com/lightphone/light-sdk) (Version 0.2.7),
+Der Rest des Repos ist die [Light SDK](https://github.com/lightphone/light-sdk) (Version 0.2.15),
 deren ursprüngliche README in `README.light-sdk.md` liegt.
 
 ## Für die offizielle Tool-Bibliothek

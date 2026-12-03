@@ -186,12 +186,7 @@ class SongScreen(
             screenFactory = { SetPickerScreen(it) },
             resultCallback = { setId ->
                 if (setId.isEmpty()) {
-                    navigateTo(
-                        screenFactory = {
-                            TextEditorScreen(it, "", title = "Neue Setlist", submitLabel = "ANLEGEN", isSearch = false)
-                        },
-                        resultCallback = { name -> viewModel.createSetWithCurrent(name) },
-                    )
+                    askText("Neue Setlist", "", "ANLEGEN") { name -> viewModel.createSetWithCurrent(name) }
                 } else {
                     viewModel.addToSet(setId)
                 }
@@ -234,6 +229,24 @@ class SongScreen(
                 maxLines = 1,
             )
             ControlText("+") { viewModel.changeAudioSpeed(1) }
+        }
+        val repeat by viewModel.repeat.collectAsState()
+        val volume by viewModel.deviceVolume.collectAsState()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 0.5f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp(), bottom = 0.25f.gridUnitsAsDp()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ControlText(if (repeat) "↻ AN" else "↻ AUS") { viewModel.toggleRepeat() }
+            Spacer(modifier = Modifier.weight(1f))
+            ControlText("−") { viewModel.changeVolume(-1) }
+            LightText(
+                text = "LAUT ${(volume * 100).roundToInt()}%",
+                variant = LightTextVariant.Detail,
+                maxLines = 1,
+            )
+            ControlText("+") { viewModel.changeVolume(1) }
         }
     }
 
