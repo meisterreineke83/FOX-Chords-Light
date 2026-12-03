@@ -6,6 +6,6 @@ versionName = "0.5.0"
 # INTERNET braucht nur der WLAN-Import (das iPad lädt Dateien direkt aufs Telefon), RECORD_AUDIO das Stimmgerät.
 permissions = ["android.permission.INTERNET", "android.permission.RECORD_AUDIO"]
 capabilities = []
-# for the LightOS emulator, use the line below and build with -DlightSdk.allowAltServerPackage=true
+# For the LightOS emulator, use the line below and build with -DlightSdk.allowAltServerPackage=true
 # serverPackage = "com.thelightphone.sdk.emulator"
 serverPackage = "com.lightos"
