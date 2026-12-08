@@ -66,6 +66,9 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
 - **Display bleibt an,** solange Auto-Scroll oder die Aufnahme läuft, und beim Stimmgerät.
 - **Stimmgerät:** im Hauptmenü. Zeigt Ton, Oktave, Frequenz und die Abweichung in Cent (Kammerton
   A = 440 Hz). Das Mikrofon hört nur zu, solange die Seite offen ist; aufgenommen wird nichts.
+- **Update-Hinweis:** Gibt es auf GitHub eine neuere Version, steht oben im Hauptmenü „UPDATE“.
+  Unter „VERSION“ siehst du die installierte Version und kannst neu prüfen. Installiert wird wie
+  gewohnt über Bright Market oder den Tool Manager – selbst installieren darf ein Tool nicht.
 - Hell/Dunkel umschaltbar.
 
 ## Was aus dem Backup übernommen wird
@@ -88,9 +91,11 @@ abgeleitet. Ändert Songbook Pro es, muss der Import angepasst werden.
 |---|---|---|
 | Backup / ChordPro-Dateien / Aufnahmen | nur vom iPad direkt ins lokale WLAN zum Telefon | Import |
 | Mikrofon | bleibt auf dem Telefon, wird nicht gespeichert | Stimmgerät |
+| Anfrage nach der neuesten Version | api.github.com | Update-Hinweis |
 
-- Das Tool baut **keine** Verbindung ins Internet auf. Die Berechtigung `INTERNET` braucht Android,
-  damit das Telefon im WLAN eine Upload-Seite anbieten kann.
+- Ins Internet geht das Tool nur für eine Sache: höchstens einmal am Tag (und unter „VERSION“ auf
+  Wunsch) fragt es bei GitHub, ob es eine neuere Version gibt. Dabei wird nichts über dich oder deine
+  Songs gesendet. Die Berechtigung `INTERNET` braucht Android außerdem für die Upload-Seite im WLAN.
 - Die Upload-Seite läuft nur, solange der Import-Bildschirm offen ist, und ihre Adresse enthält
   einen zufälligen Code.
 - Die Songs liegen im privaten Speicher des Tools auf dem Telefon.

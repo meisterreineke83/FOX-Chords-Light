@@ -300,3 +300,28 @@ class TunerTest {
         assertNull(Tuner.detect(ShortArray(4096), sampleRate = 48_000))
     }
 }
+
+class UpdateCheckTest {
+    @Test
+    fun comparesVersions() {
+        assertTrue(UpdateCheck.isNewer("v0.5.3", "0.5.2"))
+        assertTrue(UpdateCheck.isNewer("0.6.0", "0.5.12"))
+        assertTrue(UpdateCheck.isNewer("1.0", "0.9.9"))
+        assertFalse(UpdateCheck.isNewer("0.5.2", "0.5.2"))
+        assertFalse(UpdateCheck.isNewer("v0.5.1", "0.5.2"))
+        assertFalse(UpdateCheck.isNewer("nightly", "0.5.2"))
+    }
+
+    @Test
+    fun readsTag() {
+        assertEquals("0.5.3", UpdateCheck.tagFromResponse("""{"tag_name":"v0.5.3","name":"FOX Chords Light 0.5.3"}"""))
+        assertNull(UpdateCheck.tagFromResponse("""{"message":"Not Found"}"""))
+    }
+
+    @Test
+    fun versionMatchesToolMetadata() {
+        val toml = listOf(java.io.File("lighttool.toml"), java.io.File("tool/lighttool.toml")).first { it.isFile }
+        val name = Regex("""versionName\s*=\s*"([^"]+)"""").find(toml.readText())!!.groupValues[1]
+        assertEquals(name, UpdateCheck.CURRENT_VERSION, "UpdateCheck.CURRENT_VERSION muss zu lighttool.toml passen")
+    }
+}

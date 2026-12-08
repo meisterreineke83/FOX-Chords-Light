@@ -2,7 +2,10 @@ package io.github.lightsongbook.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import com.thelightphone.sdk.ui.LightScrollView
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.viewModelScope
@@ -10,10 +13,12 @@ import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightThemeColors
 import com.thelightphone.sdk.ui.LightThemeController
 import io.github.lightsongbook.core.CrashLog
 import io.github.lightsongbook.core.SongbookRepository
+import io.github.lightsongbook.core.UpdateCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
@@ -29,6 +34,9 @@ class HomeViewModel(
 
     val lastCrash = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
+    /** Newer version on GitHub, or null. */
+    val update = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
     init {
         CrashLog.install(filesDir)
         viewModelScope.launch(Dispatchers.IO) {
@@ -36,6 +44,24 @@ class HomeViewModel(
             prefs.applyTheme()
             SongbookRepository.ensureLoaded(filesDir)
         }
+    }
+
+    override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
+        super.onScreenShow(screen)
+        viewModelScope.launch(Dispatchers.IO) { checkForUpdate(force = false) }
+    }
+
+    /** Asks GitHub at most once a day (or right away with [force]); results are remembered. */
+    suspend fun checkForUpdate(force: Boolean): String? {
+        val (known, lastCheck) = prefs.lastUpdateCheck()
+        val now = System.currentTimeMillis()
+        val latest = if (force || now - lastCheck > 24L * 60 * 60 * 1000) {
+            UpdateCheck.fetchLatest().also { prefs.saveUpdateCheck(it, now) } ?: known
+        } else {
+            known
+        }
+        update.value = latest?.takeIf { UpdateCheck.isNewer(it) }
+        return latest
     }
 
     fun clearCrash() {
@@ -65,8 +91,13 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
         val isDark = colors == LightThemeColors.Dark
         val lastCrash by viewModel.lastCrash.collectAsState()
         val audioFiles by SongbookRepository.audioFiles.collectAsState()
+        val update by viewModel.update.collectAsState()
 
         ToolScaffold(title = "Chords", onBack = null) {
+          LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (update != null) {
+                MenuItem("UPDATE", value = update) { navigateTo(::UpdateScreen) }
+            }
             MenuItem("SONGS", value = library.songs.size.toString()) {
                 navigateTo(::SongListScreen)
             }
@@ -90,6 +121,9 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
             MenuItem("ANZEIGE", value = if (isDark) "DUNKEL" else "HELL") {
                 viewModel.toggleTheme()
             }
+            MenuItem("VERSION", value = UpdateCheck.CURRENT_VERSION) {
+                navigateTo(::UpdateScreen)
+            }
             lastCrash?.let { report ->
                 MenuItem("LETZTER FEHLER") {
                     navigateTo({ CrashScreen(it, report) }) { viewModel.clearCrash() }
@@ -100,6 +134,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
                     "Noch keine Songs. Tippe auf IMPORT, um dein Songbook-Pro-Backup vom iPad zu übertragen."
                 )
             }
+          }
         }
     }
 }

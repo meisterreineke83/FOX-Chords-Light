@@ -1,6 +1,6 @@
 **FOX Chords Light – deine Songbook-Pro-Songs auf dem Light Phone III**
 
-Ich wollte meine Akkorde und Liedtexte aus Songbook Pro (iPad) auch auf dem Light Phone dabeihaben – also habe ich mit Claude ein eigenes Tool dafür gebaut. Es liest das Backup von Songbook Pro direkt ein und läuft komplett offline: kein Konto, keine Cloud, kein Tracking.
+Ich wollte meine Akkorde und Liedtexte aus Songbook Pro (iPad) auch auf dem Light Phone dabeihaben – also habe ich mit Claude ein eigenes Tool dafür gebaut. Es liest das Backup von Songbook Pro direkt ein und läuft offline: kein Konto, keine Cloud, kein Tracking – nur die Update-Suche fragt kurz bei GitHub nach.
 
 **Funktionen**
 
@@ -13,5 +13,6 @@ Ich wollte meine Akkorde und Liedtexte aus Songbook Pro (iPad) auch auf dem Ligh
 - **Setlists:** Die Setlists aus Songbook Pro und eigene, auf dem Telefon angelegt und sortiert. Im Song blätterst du direkt zum nächsten Song der Setlist.
 - **Songs entfernen und wiederherstellen.**
 - **Stimmgerät** über das Mikrofon, mit Anzeige in Cent.
+- **Update-Hinweis:** Das Tool sieht einmal am Tag bei GitHub nach, ob es eine neue Version gibt.
 
 **Installation:** In Bright Market `github.com/meisterreineke83/FOX-Chords-Light` hinzufügen oder die APK unter Releases laden und über den Tool Manager installieren.

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.thelightphone.sdk.ui.LightThemeController
 import kotlinx.coroutines.flow.Flow
@@ -71,7 +72,23 @@ class Prefs(private val store: DataStore<Preferences>) {
         store.edit { if (fileName == null) it.remove(key) else it[key] = fileName }
     }
 
+    /** Newest version GitHub reported at the last check, and when that was (ms). */
+    suspend fun lastUpdateCheck(): Pair<String?, Long> {
+        val p = store.data.first()
+        return p[LATEST_VERSION] to (p[LAST_CHECK] ?: 0L)
+    }
+
+    suspend fun saveUpdateCheck(latest: String?, atMillis: Long) {
+        store.edit {
+            if (latest != null) it[LATEST_VERSION] = latest
+            it[LAST_CHECK] = atMillis
+        }
+    }
+
     companion object {
+        private val LATEST_VERSION = stringPreferencesKey("latestVersion")
+        private val LAST_CHECK = longPreferencesKey("lastUpdateCheck")
+
         const val MAX_FONT_STEP = 5
         const val DEFAULT_FONT_STEP = 2
         const val MAX_SCROLL_SPEED = 15
