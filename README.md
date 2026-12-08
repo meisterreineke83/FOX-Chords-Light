@@ -47,14 +47,17 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
 - **Transponieren:** `−` / `+` neben der Tonart, Tippen auf die Tonart setzt zurück. Die Wahl bleibt
   pro Song gespeichert. Capo wird berücksichtigt („Capo 2 (A)“ = Griffe in A). Deutsche Schreibweise
   mit H wird erkannt und beibehalten.
-- **Schriftgröße** mit `A−` / `A+`. **Auto-Scroll** mit ▶ unten oder Tippen auf „SCROLL“; das Tempo
-  (Stufe 1–15) stellst du mit `−` / `+` daneben ein, es bleibt gespeichert.
+- **Aufgeräumte Songansicht:** Über dem Text steht nur eine Zeile mit Tonart, Capo, Position und
+  Aufnahme-Zeit. Das Zahnrad unten klappt die Einstellungen auf: TONART, SCHRIFT, SCROLL und – wenn
+  eine Aufnahme da ist – TEMPO und MP3 (‹10 / START). **VOLLBILD** zeigt nur noch den Text; ein Tipp
+  darauf holt die Bedienung zurück.
+- **Schriftgröße** unter SCHRIFT. **Auto-Scroll** mit ▶ unten; das Tempo (Stufe 1–15) stellst du
+  unter SCROLL ein, es bleibt gespeichert. Tippen auf den Wert startet nur das Scrollen ohne Musik.
 - **Übe-Aufnahmen:** MP3s (auch M4A, WAV, OGG, FLAC) genauso über den WLAN-Import hochladen. Heißt die
   Datei wie der Song (`Africa.mp3`, `Toto - Africa.mp3`), wird sie automatisch zugeordnet; sonst unter
-  dem Song „AUFNAHME ZUORDNEN“. Im Song: `AUDIO` spielt/pausiert, `‹10` springt 10 Sekunden zurück,
-  `−` / `+` ändert das Tempo von 50 % bis 125 % ohne die Tonhöhe zu verändern. `↻` wiederholt die Aufnahme
-  endlos, `LAUT − / +` stellt die Lautstärke ein. Zieht man den Kopfhörer ab, pausiert die Musik –
-  und ein zusammen gestarteter Auto-Scroll hält mit an. ▶ unten startet
+  dem Song „AUFNAHME ZUORDNEN“. Im Song (Einstellungen → MP3): `START` spielt/pausiert, `‹10` springt 10 Sekunden zurück,
+  TEMPO `−` / `+` ändert das Tempo von 50 % bis 125 % ohne die Tonhöhe zu verändern. Zieht man den Kopfhörer ab,
+  pausiert die Musik – und ein zusammen gestarteter Auto-Scroll hält mit an. ▶ unten startet
   Aufnahme und Auto-Scroll zusammen. Songs mit Aufnahme tragen in den Listen ein kleines ♪ im Kreis.
   Unter „AUFNAHMEN“ im Hauptmenü lassen sich Dateien löschen.
 - **Scrollen passend zur Aufnahme:** Läuft beim Auto-Scroll die MP3 mit (▶ unten startet beides), passt

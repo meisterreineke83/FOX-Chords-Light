@@ -5,7 +5,6 @@ import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.audio.LightAudio
 import com.thelightphone.sdk.audio.LightAudioPlayer
-import com.thelightphone.sdk.audio.LightRepeatMode
 import io.github.lightsongbook.core.Audio
 import io.github.lightsongbook.core.ChordPro
 import io.github.lightsongbook.core.CrashLog
@@ -90,14 +89,11 @@ class SongViewModel(
         .flatMapLatest { it?.isPlaying ?: flowOf(false) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** The phone's media volume, 0..1. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val deviceVolume: StateFlow<Float> = player
-        .flatMapLatest { it?.deviceVolume ?: flowOf(0f) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 0f)
+    /** Settings panel above the song (key, font, scroll, recording) is open. */
+    val panelOpen = MutableStateFlow(false)
 
-    /** Repeat the recording endlessly (for practising a song over and over). */
-    val repeat = MutableStateFlow(false)
+    /** Only the song text is shown. */
+    val fullscreen = MutableStateFlow(false)
 
     /** True when ▶ started scrolling together with the recording. */
     private var scrollFollowsAudio = false
@@ -255,16 +251,13 @@ class SongViewModel(
         playing.value = !playing.value
     }
 
-    fun toggleRepeat() {
-        val on = !repeat.value
-        repeat.value = on
-        player.value?.repeatMode = if (on) LightRepeatMode.One else LightRepeatMode.Off
+    fun togglePanel() {
+        panelOpen.value = !panelOpen.value
     }
 
-    /** Changes the phone's media volume in steps of 10 %. */
-    fun changeVolume(delta: Int) {
-        val p = player.value ?: return
-        p.setDeviceVolume((deviceVolume.value + delta * 0.1f).coerceIn(0f, 1f))
+    fun setFullscreen(on: Boolean) {
+        fullscreen.value = on
+        if (on) panelOpen.value = false
     }
 
     fun stopPlaying() {
@@ -352,7 +345,6 @@ class SongViewModel(
             val p = existing ?: audio.newPlayer().also { player.value = it }
             p.setSource(file)
             p.speed = audioSpeed.value
-            p.repeatMode = if (repeat.value) LightRepeatMode.One else LightRepeatMode.Off
         }
     }
 

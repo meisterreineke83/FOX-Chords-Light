@@ -1,6 +1,13 @@
 package io.github.lightsongbook.ui
 
 import androidx.compose.foundation.ScrollState
+import com.thelightphone.sdk.ui.LightThemeController
+import com.thelightphone.sdk.ui.LightTheme
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ColumnScope
 import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
@@ -77,60 +84,190 @@ class SongScreen(
         val audioName by viewModel.audioName.collectAsState()
         val audioSpeed by viewModel.audioSpeed.collectAsState()
         val audioPlaying by viewModel.audioPlaying.collectAsState()
-        val hasAudioFiles by viewModel.hasAudioFiles.collectAsState()
-        val message by viewModel.message.collectAsState()
-        val removeArmed by viewModel.removeArmed.collectAsState()
+        val panelOpen by viewModel.panelOpen.collectAsState()
+        val fullscreen by viewModel.fullscreen.collectAsState()
         val current = ui
 
-        ToolScaffold(
-            title = current?.song?.title ?: "",
-            subtitle = current?.song?.artist,
-            onBack = { goBack() },
-            bottomBar = current?.let { bottomBarItems(it, playing) },
-        ) {
-            if (current == null) {
-                HintText("Song wird geladen …")
-                return@ToolScaffold
-            }
+        if (current == null) {
+            ToolScaffold(title = "", onBack = { goBack() }) { HintText("Song wird geladen …") }
+            return
+        }
 
-            val synced = playing && audioPlaying && audioName != null
-            ControlsRow(
-                keyLabel = current.keyLabel,
-                info = current.info,
-                playing = playing,
-                speed = speed,
-                synced = synced,
-            )
+        val scrollState = remember(current.song.id) { ScrollState(0) }
+        val activePlayer = if (audioName != null) player else null
+        AutoScroll(scrollState, playing, speed, current.song.id, activePlayer, audioSpeed)
 
-            val activePlayer = player
-            if (audioName != null && activePlayer != null) {
-                AudioRow(activePlayer, audioSpeed)
-            }
-
-            val scrollState = remember(current.song.id) { ScrollState(0) }
-            AutoScroll(scrollState, playing, speed, current.song.id, if (audioName != null) player else null, audioSpeed)
-
-            LightScrollView(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .then(if (playing || audioPlaying) Modifier.keepScreenOn() else Modifier)
-                    .padding(start = 1f.gridUnitsAsDp()),
-                scrollState = scrollState,
-            ) {
-                if (current.error != null) {
-                    LightText(text = "Dieser Song konnte nicht angezeigt werden:", variant = LightTextVariant.Paragraph)
-                    Text(text = current.error, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = LightThemeTokens.colors.content))
-                } else {
-                    SongBody(current.blocks, fontStep)
+        if (fullscreen) {
+            // only the text; a tap anywhere brings the controls back
+            val themeColors by LightThemeController.colors.collectAsState()
+            LightTheme(colors = themeColors) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(LightThemeTokens.colors.background)
+                        .padding(top = 1f.gridUnitsAsDp()),
+                ) {
+                    SongText(current, fontStep, scrollState, playing || audioPlaying, controls = false)
                 }
+            }
+            return
+        }
 
+        ToolScaffold(
+            title = current.song.title,
+            subtitle = current.song.artist,
+            onBack = { goBack() },
+            bottomBar = bottomBarItems(current, playing),
+        ) {
+            InfoLine(current, activePlayer)
+            if (panelOpen) {
+                Panel(
+                    keyLabel = current.keyLabel,
+                    fontStep = fontStep,
+                    speed = speed,
+                    synced = playing && audioPlaying && activePlayer != null,
+                    player = activePlayer,
+                    audioSpeed = audioSpeed,
+                )
+            }
+            SongText(current, fontStep, scrollState, playing || audioPlaying, controls = true)
+        }
+    }
+
+    /** "D · Capo 2 (A) · 1/13 · 2:23/4:41"  …  VOLLBILD */
+    @Composable
+    private fun InfoLine(current: SongViewModel.Ui, player: LightAudioPlayer?) {
+        val position = player?.positionMs?.collectAsState()
+        val duration = player?.durationMs?.collectAsState()
+        val parts = buildList {
+            if (current.keyLabel.isNotEmpty()) add(current.keyLabel)
+            if (current.info.isNotEmpty()) add(current.info)
+            if (position != null && duration != null && duration.value > 0) {
+                add("♪ ${Audio.formatTime(position.value)}/${Audio.formatTime(duration.value)}")
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LightText(
+                text = parts.joinToString(" · "),
+                variant = LightTextVariant.Detail,
+                lighten = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            LightText(
+                text = "VOLLBILD",
+                variant = LightTextVariant.Detail,
+                modifier = Modifier
+                    .lightClickable { viewModel.setFullscreen(true) }
+                    .padding(horizontal = 0.5f.gridUnitsAsDp(), vertical = 0.5f.gridUnitsAsDp()),
+            )
+        }
+    }
+
+    /** Settings, one labelled row each: TONART, SCHRIFT, SCROLL, and for a recording TEMPO and MP3. */
+    @Composable
+    private fun Panel(
+        keyLabel: String,
+        fontStep: Int,
+        speed: Int,
+        synced: Boolean,
+        player: LightAudioPlayer?,
+        audioSpeed: Float,
+    ) {
+        Column(modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp())) {
+            PanelRow("TONART", keyLabel.ifEmpty { "±0" }, onValue = { viewModel.resetTranspose() }) { viewModel.transpose(it) }
+            PanelRow("SCHRIFT", "${fontStep + 1}") { viewModel.changeFont(it) }
+            PanelRow("SCROLL", if (synced) "MIT MP3" else "$speed", onValue = { viewModel.toggleScrolling() }) {
+                viewModel.changeSpeed(it)
+            }
+            if (player != null) {
+                PanelRow("TEMPO", "${(audioSpeed * 100).roundToInt()} %") { viewModel.changeAudioSpeed(it) }
+                val isPlaying by player.isPlaying.collectAsState()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PanelLabel("MP3")
+                    Spacer(modifier = Modifier.weight(1f))
+                    ControlText("‹10") { viewModel.skipAudio(-10_000) }
+                    ControlText(if (isPlaying) "PAUSE" else "START") { viewModel.toggleAudio() }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun PanelLabel(text: String) {
+        LightText(text = text, variant = LightTextVariant.Detail, lighten = true)
+    }
+
+    /** LABEL ……… −  value  + */
+    @Composable
+    private fun PanelRow(label: String, value: String, onValue: (() -> Unit)? = null, onStep: (Int) -> Unit) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PanelLabel(label)
+            Spacer(modifier = Modifier.weight(1f))
+            ControlText("−") { onStep(-1) }
+            LightText(
+                text = value,
+                variant = LightTextVariant.Copy,
+                align = TextAlign.Center,
+                modifier = Modifier
+                    .width(4.5f.gridUnitsAsDp())
+                    .then(if (onValue != null) Modifier.lightClickable(onClick = onValue) else Modifier)
+                    .padding(vertical = 0.5f.gridUnitsAsDp()),
+            )
+            ControlText("+") { onStep(1) }
+        }
+    }
+
+    @Composable
+    private fun ColumnScope.SongText(
+        current: SongViewModel.Ui,
+        fontStep: Int,
+        scrollState: ScrollState,
+        keepOn: Boolean,
+        controls: Boolean,
+    ) {
+        val hasAudioFiles by viewModel.hasAudioFiles.collectAsState()
+        val audioName by viewModel.audioName.collectAsState()
+        val message by viewModel.message.collectAsState()
+        val removeArmed by viewModel.removeArmed.collectAsState()
+        LightScrollView(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .then(if (keepOn) Modifier.keepScreenOn() else Modifier)
+                .then(if (!controls) Modifier.lightClickable { viewModel.setFullscreen(false) } else Modifier)
+                .padding(start = 1f.gridUnitsAsDp()),
+            scrollState = scrollState,
+        ) {
+            if (current.error != null) {
+                LightText(text = "Dieser Song konnte nicht angezeigt werden:", variant = LightTextVariant.Paragraph)
+                Text(text = current.error, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = LightThemeTokens.colors.content))
+            } else {
+                SongBody(current.blocks, fontStep)
+            }
+
+            if (controls) {
                 if (current.song.notes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(1f.gridUnitsAsDp()))
                     LightText(text = "NOTIZEN", variant = LightTextVariant.Detail, lighten = true)
                     LightText(text = current.song.notes, variant = LightTextVariant.Paragraph)
                 }
-
                 if (hasAudioFiles) {
                     LightText(
                         text = if (audioName != null) "AUFNAHME: $audioName" else "AUFNAHME ZUORDNEN",
@@ -144,7 +281,6 @@ class SongScreen(
                             .padding(top = 1.5f.gridUnitsAsDp(), bottom = 0.5f.gridUnitsAsDp()),
                     )
                 }
-
                 if (current.nextTitle != null) {
                     LightText(
                         text = "WEITER: ${current.nextTitle}  →",
@@ -159,10 +295,10 @@ class SongScreen(
                 FooterLink(if (removeArmed) "NOCHMAL TIPPEN ZUM ENTFERNEN" else "SONG ENTFERNEN", lighten = !removeArmed) {
                     if (viewModel.removeTapped()) goBack()
                 }
-
-                // room to scroll the last lines up to eye level
-                Spacer(modifier = Modifier.height(6f.gridUnitsAsDp()))
             }
+
+            // room to scroll the last lines up to eye level
+            Spacer(modifier = Modifier.height(6f.gridUnitsAsDp()))
         }
     }
 
@@ -201,114 +337,16 @@ class SongScreen(
         )
     }
 
-    @Composable
-    private fun AudioRow(player: LightAudioPlayer, audioSpeed: Float) {
-        val position by player.positionMs.collectAsState()
-        val duration by player.durationMs.collectAsState()
-        val isPlaying by player.isPlaying.collectAsState()
-        val error by player.error.collectAsState()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 0.5f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp(), bottom = 0.25f.gridUnitsAsDp()),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlText(if (isPlaying) "PAUSE" else "AUDIO") { viewModel.toggleAudio() }
-            ControlText("‹10") { viewModel.skipAudio(-10_000) }
-            LightText(
-                text = if (error != null) "Fehler" else "${Audio.formatTime(position)}/${Audio.formatTime(duration)}",
-                variant = LightTextVariant.Detail,
-                lighten = true,
-                maxLines = 1,
-                modifier = Modifier.weight(1f),
-            )
-            ControlText("−") { viewModel.changeAudioSpeed(-1) }
-            LightText(
-                text = "${(audioSpeed * 100).roundToInt()}%",
-                variant = LightTextVariant.Detail,
-                maxLines = 1,
-            )
-            ControlText("+") { viewModel.changeAudioSpeed(1) }
-        }
-        val repeat by viewModel.repeat.collectAsState()
-        val volume by viewModel.deviceVolume.collectAsState()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 0.5f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp(), bottom = 0.25f.gridUnitsAsDp()),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlText(if (repeat) "↻ AN" else "↻ AUS") { viewModel.toggleRepeat() }
-            Spacer(modifier = Modifier.weight(1f))
-            ControlText("−") { viewModel.changeVolume(-1) }
-            LightText(
-                text = "LAUT ${(volume * 100).roundToInt()}%",
-                variant = LightTextVariant.Detail,
-                maxLines = 1,
-            )
-            ControlText("+") { viewModel.changeVolume(1) }
-        }
-    }
-
     private fun bottomBarItems(ui: SongViewModel.Ui, playing: Boolean): List<LightBottomBarItem?> {
+        val settings = LightBarButton.LightIcon(icon = LightIcons.SETTINGS, onClick = { viewModel.togglePanel() })
         val play = LightBarButton.LightIcon(
             icon = if (playing) LightIcons.PAUSE else LightIcons.PLAY,
             onClick = { viewModel.togglePlaying() },
         )
-        if (!ui.isList) return listOf(play)
+        if (!ui.isList) return listOf(settings, play, null)
         val prev = if (ui.hasPrev) LightBarButton.LightIcon(icon = LightIcons.UP, onClick = { viewModel.previous() }) else null
         val next = if (ui.hasNext) LightBarButton.LightIcon(icon = LightIcons.DOWN, onClick = { viewModel.next() }) else null
-        return listOf(prev, play, next)
-    }
-
-    @Composable
-    private fun ControlsRow(keyLabel: String, info: String, playing: Boolean, speed: Int, synced: Boolean) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 0.5f.gridUnitsAsDp()),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlText("−") { viewModel.transpose(-1) }
-            LightText(
-                text = keyLabel,
-                variant = LightTextVariant.Copy,
-                modifier = Modifier
-                    .lightClickable { viewModel.resetTranspose() }
-                    .padding(horizontal = 0.5f.gridUnitsAsDp(), vertical = 0.5f.gridUnitsAsDp()),
-            )
-            ControlText("+") { viewModel.transpose(1) }
-            Spacer(modifier = Modifier.weight(1f))
-            ControlText("A−") { viewModel.changeFont(-1) }
-            ControlText("A+") { viewModel.changeFont(1) }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp(), bottom = 0.25f.gridUnitsAsDp()),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LightText(
-                text = info,
-                variant = LightTextVariant.Detail,
-                lighten = true,
-                maxLines = 1,
-                modifier = Modifier.weight(1f),
-            )
-            ControlText("−") { viewModel.changeSpeed(-1) }
-            LightText(
-                text = when {
-                    synced -> "▶ MIT MP3"
-                    playing -> "▶ $speed"
-                    else -> "SCROLL $speed"
-                },
-                variant = LightTextVariant.Detail,
-                modifier = Modifier
-                    .lightClickable { viewModel.toggleScrolling() }
-                    .padding(vertical = 0.5f.gridUnitsAsDp()),
-            )
-            ControlText("+") { viewModel.changeSpeed(1) }
-        }
+        return listOf(prev, settings, play, next)
     }
 
     @Composable
