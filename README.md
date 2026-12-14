@@ -49,7 +49,8 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
   mit H wird erkannt und beibehalten.
 - **Aufgeräumte Songansicht:** Über dem Text steht nur eine Zeile mit Tonart, Capo, Position und
   Aufnahme-Zeit. Das Zahnrad unten klappt die Einstellungen auf: TONART, SCHRIFT, SCROLL und – wenn
-  eine Aufnahme da ist – TEMPO und MP3 (‹10 / START). **VOLLBILD** zeigt nur noch den Text; ein Tipp
+  eine Aufnahme da ist – TEMPO. Die Zeile MP3 ist immer da: `START`/`PAUSE`, `‹10` und `…` zum
+  Wechseln der Aufnahme, oder `ZUORDNEN`, wenn der Song noch keine hat. **VOLLBILD** zeigt nur noch den Text; ein Tipp
   darauf holt die Bedienung zurück.
 - **Schriftgröße** unter SCHRIFT. **Auto-Scroll** mit ▶ unten; das Tempo (Stufe 1–15) stellst du
   unter SCROLL ein, es bleibt gespeichert. Tippen auf den Wert startet nur das Scrollen ohne Musik.

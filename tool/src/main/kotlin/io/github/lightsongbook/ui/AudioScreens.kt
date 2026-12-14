@@ -54,6 +54,11 @@ class AudioPickerScreen(
                         onClick = { goBack(AudioChoice("")) },
                     )
                 }
+                if (files.isEmpty()) {
+                    item {
+                        TwoLineRow(title = "Noch keine Aufnahmen", detail = "MP3s über IMPORT hochladen", onClick = { goBack() })
+                    }
+                }
                 items(files, key = { it }) { name ->
                     TwoLineRow(
                         title = name,

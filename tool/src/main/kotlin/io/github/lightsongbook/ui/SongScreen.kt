@@ -127,7 +127,9 @@ class SongScreen(
                     speed = speed,
                     synced = playing && audioPlaying && activePlayer != null,
                     player = activePlayer,
+                    audioName = audioName,
                     audioSpeed = audioSpeed,
+                    songTitle = current.song.title,
                 )
             }
             SongText(current, fontStep, scrollState, playing || audioPlaying, controls = true)
@@ -178,7 +180,9 @@ class SongScreen(
         speed: Int,
         synced: Boolean,
         player: LightAudioPlayer?,
+        audioName: String?,
         audioSpeed: Float,
+        songTitle: String,
     ) {
         Column(modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp())) {
             PanelRow("TONART", keyLabel.ifEmpty { "±0" }, onValue = { viewModel.resetTranspose() }) { viewModel.transpose(it) }
@@ -186,19 +190,25 @@ class SongScreen(
             PanelRow("SCROLL", if (synced) "MIT MP3" else "$speed", onValue = { viewModel.toggleScrolling() }) {
                 viewModel.changeSpeed(it)
             }
+            // MP3 row is always there: play/pause when a recording is set, otherwise assign one
             if (player != null) {
                 PanelRow("TEMPO", "${(audioSpeed * 100).roundToInt()} %") { viewModel.changeAudioSpeed(it) }
-                val isPlaying by player.isPlaying.collectAsState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp()),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PanelLabel("MP3")
-                    Spacer(modifier = Modifier.weight(1f))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 1f.gridUnitsAsDp(), end = 0.5f.gridUnitsAsDp()),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PanelLabel("MP3")
+                Spacer(modifier = Modifier.weight(1f))
+                if (player != null) {
+                    val isPlaying by player.isPlaying.collectAsState()
                     ControlText("‹10") { viewModel.skipAudio(-10_000) }
                     ControlText(if (isPlaying) "PAUSE" else "START") { viewModel.toggleAudio() }
+                    ControlText("…") { openAudioPicker(songTitle, audioName) }
+                } else {
+                    ControlText("ZUORDNEN") { openAudioPicker(songTitle, audioName) }
                 }
             }
         }
