@@ -13,7 +13,7 @@ import java.net.URL
 object UpdateCheck {
 
     /** Must match versionName in tool/lighttool.toml (a unit test keeps them in step). */
-    const val CURRENT_VERSION = "0.5.3"
+    const val CURRENT_VERSION = "0.5.4"
 
     const val REPO = "meisterreineke83/FOX-Chords-Light"
     const val RELEASES_PAGE = "github.com/$REPO/releases"

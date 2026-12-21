@@ -199,7 +199,7 @@ object ChordPro {
         var capo = 0
         var tempo = 0
         val body = StringBuilder()
-        for (line in text.removePrefix("﻿").replace("\r\n", "\n").split('\n')) {
+        for (line in text.removePrefix("\uFEFF").replace("\r\n", "\n").split('\n')) {
             val m = DIRECTIVE.matchEntire(line.trim())
             if (m != null) {
                 val value = m.groupValues[2].trim()
