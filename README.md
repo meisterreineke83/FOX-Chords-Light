@@ -8,6 +8,7 @@ Deine Songbook-Pro-Songs auf dem Light Phone III – Akkorde, Texte, Setlists un
   <img src="docs/screenshots/2-songs.png" width="200" alt="Songliste">
   <img src="docs/screenshots/3-song.png" width="200" alt="Song mit Akkorden">
   <img src="docs/screenshots/4-stimmgeraet.png" width="200" alt="Stimmgerät">
+  <img src="docs/screenshots/5-einstellungen.png" width="200" alt="Einstellungen im Song">
 </p>
 
 Ich wollte meine Akkorde und Liedtexte aus Songbook Pro (iPad) auch auf dem Light Phone dabeihaben – also habe ich mit Claude ein eigenes Tool dafür gebaut. Es liest das Backup von Songbook Pro direkt ein und läuft komplett offline: kein Konto, keine Cloud, kein Tracking.
