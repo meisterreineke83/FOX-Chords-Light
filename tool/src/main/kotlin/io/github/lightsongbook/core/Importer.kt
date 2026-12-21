@@ -54,7 +54,7 @@ object Importer {
             return Payload.ChordProFiles(songs)
         }
         val text = bytes.toString(Charsets.UTF_8)
-        val trimmed = text.trimStart('﻿', ' ', '\n', '\r')
+        val trimmed = text.trimStart('\uFEFF', ' ', '\n', '\r')
         if (looksLikeBackupData(trimmed)) return Payload.Backup(trimmed, parseBackupData(trimmed))
         if (fileName.substringAfterLast('.').lowercase() == "sbp") {
             throw ImportException("Einzelne .sbp-Songs werden nicht unterstützt. Bitte ein Backup oder ChordPro exportieren.")
