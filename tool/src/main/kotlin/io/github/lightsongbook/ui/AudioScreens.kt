@@ -33,7 +33,7 @@ class AudioPickerScreen(
     override fun Content() {
         val files by SongbookRepository.audioFiles.collectAsState()
 
-        ToolScaffold(title = "Aufnahme", subtitle = songTitle, onBack = { goBack() }) {
+        ToolScaffold(title = "MP3", subtitle = songTitle, onBack = { goBack() }) {
             LightLazyScrollView(
                 modifier = Modifier
                     .weight(1f)
@@ -56,7 +56,7 @@ class AudioPickerScreen(
                 }
                 if (files.isEmpty()) {
                     item {
-                        TwoLineRow(title = "Noch keine Aufnahmen", detail = "MP3s über IMPORT hochladen", onClick = { goBack() })
+                        TwoLineRow(title = "Noch keine MP3s", detail = "Zahnrad → IMPORT zum Hochladen", onClick = { goBack() })
                     }
                 }
                 items(files, key = { it }) { name ->
@@ -93,9 +93,9 @@ class AudioListScreen(sealedActivity: SealedLightActivity) :
         val files by viewModel.files.collectAsState()
         var armed by remember { mutableStateOf<String?>(null) }
 
-        ToolScaffold(title = "Aufnahmen", onBack = { goBack() }) {
+        ToolScaffold(title = "MP3s", onBack = { goBack() }) {
             if (files.isEmpty()) {
-                HintText("Noch keine Aufnahmen. Lade MP3s über IMPORT hoch, genau wie das Backup.")
+                HintText("Noch keine MP3s. Lade sie auf der Startseite über das Zahnrad → IMPORT hoch, genau wie das Backup.")
                 return@ToolScaffold
             }
             LightLazyScrollView(

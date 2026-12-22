@@ -280,7 +280,7 @@ class SongScreen(
                 }
                 if (hasAudioFiles) {
                     LightText(
-                        text = if (audioName != null) "AUFNAHME: $audioName" else "AUFNAHME ZUORDNEN",
+                        text = if (audioName != null) "MP3: $audioName" else "MP3 ZUORDNEN",
                         variant = LightTextVariant.Detail,
                         lighten = audioName != null,
                         maxLines = 1,

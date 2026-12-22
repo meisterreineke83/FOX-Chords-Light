@@ -80,7 +80,7 @@ class UpdateScreen(sealedActivity: SealedLightActivity) :
                         Line(
                             "Installieren: in Bright Market aktualisieren, oder die APK von " +
                                 "${UpdateCheck.RELEASES_PAGE} über den Tool Manager hochladen. " +
-                                "Songs, Setlists und Aufnahmen bleiben erhalten."
+                                "Songs, Setlists und MP3s bleiben erhalten."
                         )
                     } else {
                         Line("Das ist die neueste Version.")

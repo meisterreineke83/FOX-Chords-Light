@@ -1,11 +1,22 @@
 package io.github.lightsongbook.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.thelightphone.sdk.ui.LightScrollView
+import androidx.compose.ui.semantics.Role
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.viewModelScope
@@ -14,14 +25,22 @@ import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
+import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightIcons
+import com.thelightphone.sdk.ui.LightScrollView
+import com.thelightphone.sdk.ui.LightText
+import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightThemeColors
 import com.thelightphone.sdk.ui.LightThemeController
+import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.gridUnitsAsDp
+import com.thelightphone.sdk.ui.lightClickable
 import io.github.lightsongbook.core.CrashLog
 import io.github.lightsongbook.core.SongbookRepository
 import io.github.lightsongbook.core.UpdateCheck
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.io.File
 
 class HomeViewModel(
     private val filesDir: File,
@@ -87,54 +106,103 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val library by viewModel.library.collectAsState()
         val loaded by viewModel.loaded.collectAsState()
-        val colors by LightThemeController.colors.collectAsState()
-        val isDark = colors == LightThemeColors.Dark
-        val lastCrash by viewModel.lastCrash.collectAsState()
         val audioFiles by SongbookRepository.audioFiles.collectAsState()
         val update by viewModel.update.collectAsState()
+        val gap = Arrangement.spacedBy(0.7f.gridUnitsAsDp())
 
-        ToolScaffold(title = "Chords", onBack = null) {
-          LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            if (update != null) {
-                MenuItem("UPDATE", value = update) { navigateTo(::UpdateScreen) }
-            }
-            MenuItem("SONGS", value = library.songs.size.toString()) {
-                navigateTo(::SongListScreen)
-            }
-            MenuItem("SETLISTS", value = library.sets.size.toString()) {
-                navigateTo(::SetListsScreen)
-            }
-            MenuItem("AUFNAHMEN", value = audioFiles.size.toString()) {
-                navigateTo(::AudioListScreen)
-            }
-            if (library.hiddenSongs.isNotEmpty()) {
-                MenuItem("ENTFERNT", value = library.hiddenSongs.size.toString()) {
-                    navigateTo(::HiddenSongsScreen)
+        ToolScaffold(
+            title = "Chords",
+            onBack = null,
+            rightButton = LightBarButton.LightIcon(
+                icon = LightIcons.SETTINGS,
+                onClick = { navigateTo({ SettingsScreen(it, viewModel) }) },
+                contentDescription = "Einstellungen",
+            ),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 1f.gridUnitsAsDp()),
+                verticalArrangement = gap,
+            ) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = gap) {
+                    Tile("Songs", Pictogram.NOTES, library.songs.size) { navigateTo(::SongListScreen) }
+                    Tile("Setlists", Pictogram.SETLIST, library.sets.size) { navigateTo(::SetListsScreen) }
+                }
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = gap) {
+                    Tile("MP3s", Pictogram.HEADPHONES, audioFiles.size) { navigateTo(::AudioListScreen) }
+                    Tile("Stimmen", Pictogram.TUNING_FORK, null) { navigateTo(::TunerScreen) }
                 }
             }
-            MenuItem("STIMMGERÄT") {
-                navigateTo(::TunerScreen)
-            }
-            MenuItem("IMPORT") {
-                navigateTo(::ImportScreen)
-            }
-            MenuItem("ANZEIGE", value = if (isDark) "DUNKEL" else "HELL") {
-                viewModel.toggleTheme()
-            }
-            MenuItem("VERSION", value = UpdateCheck.CURRENT_VERSION) {
-                navigateTo(::UpdateScreen)
-            }
-            lastCrash?.let { report ->
-                MenuItem("LETZTER FEHLER") {
-                    navigateTo({ CrashScreen(it, report) }) { viewModel.clearCrash() }
+            // Fixed height, so the buttons do not move when the line appears.
+            Box(Modifier.fillMaxWidth().height(2.75f.gridUnitsAsDp()), contentAlignment = Alignment.Center) {
+                if (loaded && library.songs.isEmpty()) {
+                    Footer("Noch keine Songs – hier importieren") { navigateTo(::ImportScreen) }
+                } else if (update != null) {
+                    Footer("Update $update verfügbar") { navigateTo(::UpdateScreen) }
                 }
             }
-            if (loaded && library.songs.isEmpty()) {
-                HintText(
-                    "Noch keine Songs. Tippe auf IMPORT, um dein Songbook-Pro-Backup vom iPad zu übertragen."
-                )
+        }
+    }
+
+    @Composable
+    private fun Footer(text: String, onClick: () -> Unit) {
+        LightText(
+            text = text,
+            variant = LightTextVariant.Detail,
+            lighten = true,
+            maxLines = 1,
+            modifier = Modifier.lightClickable(onClick = onClick),
+        )
+    }
+
+    @Composable
+    private fun RowScope.Tile(label: String, pictogram: Pictogram, count: Int?, onClick: () -> Unit) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .border(0.125f.gridUnitsAsDp(), LightThemeTokens.colors.content, RoundedCornerShape(0.7f.gridUnitsAsDp()))
+                .lightClickable(role = Role.Button, onClick = onClick),
+            verticalArrangement = Arrangement.spacedBy(0.3f.gridUnitsAsDp(), Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PictogramView(pictogram, sizeUnits = 5.25f)
+            LightText(label, LightTextVariant.Copy, maxLines = 1)
+            // An empty line keeps all four symbols at the same height.
+            LightText(count?.toString() ?: " ", LightTextVariant.Detail, lighten = true)
+        }
+    }
+}
+
+/** Everything one rarely needs: import, removed songs, light/dark, version. */
+class SettingsScreen(
+    sealedActivity: SealedLightActivity,
+    private val home: HomeViewModel,
+) : SimpleLightScreen<Unit>(sealedActivity) {
+
+    @Composable
+    override fun Content() {
+        val library by home.library.collectAsState()
+        val colors by LightThemeController.colors.collectAsState()
+        val lastCrash by home.lastCrash.collectAsState()
+        val update by home.update.collectAsState()
+
+        ToolScaffold(title = "Einstellungen", onBack = { goBack() }) {
+            LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                MenuItem("IMPORT") { navigateTo(::ImportScreen) }
+                if (library.hiddenSongs.isNotEmpty()) {
+                    MenuItem("ENTFERNT", value = library.hiddenSongs.size.toString()) { navigateTo(::HiddenSongsScreen) }
+                }
+                MenuItem("ANZEIGE", value = if (colors == LightThemeColors.Dark) "DUNKEL" else "HELL") { home.toggleTheme() }
+                MenuItem("VERSION", value = UpdateCheck.CURRENT_VERSION) { navigateTo(::UpdateScreen) }
+                if (update != null) {
+                    MenuItem("UPDATE", value = update) { navigateTo(::UpdateScreen) }
+                }
+                lastCrash?.let { report ->
+                    MenuItem("LETZTER FEHLER") {
+                        navigateTo({ CrashScreen(it, report) }) { home.clearCrash() }
+                    }
+                }
             }
-          }
         }
     }
 }

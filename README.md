@@ -42,7 +42,7 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
   Name ändern, Setlist löschen). Im Song unten geht „ZU SETLIST HINZUFÜGEN“. Eigene Setlists bleiben
   bei einem neuen Backup erhalten. Im Song blätterst du mit ↑/↓ unten zum vorigen/nächsten Song.
 - **Songs entfernen:** im Song unten „SONG ENTFERNEN“ (zweimal tippen). Entfernte Songs bleiben auch nach
-  einem neuen Backup weg und lassen sich im Hauptmenü unter „ENTFERNT“ wiederherstellen.
+  einem neuen Backup weg und lassen sich hinter dem Zahnrad unter „ENTFERNT“ wiederherstellen.
 - **Songanzeige:** Akkorde über dem Text, saubere Umbrüche zwischen Wörtern, Tabs und Grids in
   Festbreitenschrift (seitlich scrollbar).
 - **Transponieren:** `−` / `+` neben der Tonart, Tippen auf die Tonart setzt zurück. Die Wahl bleibt
@@ -57,11 +57,11 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
   unter SCROLL ein, es bleibt gespeichert. Tippen auf den Wert startet nur das Scrollen ohne Musik.
 - **Übe-Aufnahmen:** MP3s (auch M4A, WAV, OGG, FLAC) genauso über den WLAN-Import hochladen. Heißt die
   Datei wie der Song (`Africa.mp3`, `Toto - Africa.mp3`), wird sie automatisch zugeordnet; sonst unter
-  dem Song „AUFNAHME ZUORDNEN“. Im Song (Einstellungen → MP3): `START` spielt/pausiert, `‹10` springt 10 Sekunden zurück,
+  dem Song „MP3 ZUORDNEN“. Im Song (Einstellungen → MP3): `START` spielt/pausiert, `‹10` springt 10 Sekunden zurück,
   TEMPO `−` / `+` ändert das Tempo von 50 % bis 125 % ohne die Tonhöhe zu verändern. Zieht man den Kopfhörer ab,
   pausiert die Musik – und ein zusammen gestarteter Auto-Scroll hält mit an. ▶ unten startet
   Aufnahme und Auto-Scroll zusammen. Songs mit Aufnahme tragen in den Listen ein kleines ♪ im Kreis.
-  Unter „AUFNAHMEN“ im Hauptmenü lassen sich Dateien löschen.
+  Unter „MP3s“ auf der Startseite lassen sich Dateien löschen.
 - **Scrollen passend zur Aufnahme:** Läuft beim Auto-Scroll die MP3 mit (▶ unten startet beides), passt
   sich das Tempo automatisch an, sodass der Text zusammen mit dem Lied endet („▶ MIT MP3“). Auch das
   Tempo der Aufnahme (50–125 %) wird berücksichtigt.
