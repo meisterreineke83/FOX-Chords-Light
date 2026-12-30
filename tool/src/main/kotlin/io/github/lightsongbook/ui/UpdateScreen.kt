@@ -18,6 +18,7 @@ import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import io.github.lightsongbook.core.UpdateCheck
+import io.github.lightsongbook.core.Wheel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -72,6 +73,7 @@ class UpdateScreen(sealedActivity: SealedLightActivity) :
                     .padding(horizontal = 1f.gridUnitsAsDp()),
             ) {
                 Line("Installiert: ${UpdateCheck.CURRENT_VERSION}", LightTextVariant.Copy)
+                Wheel.lastUnknownKey?.let { Line("Zuletzt unbekannte Taste: $it") }
                 when (val s = state) {
                     UpdateViewModel.State.Checking -> Line("Frage GitHub …")
                     UpdateViewModel.State.Offline -> Line("GitHub ist gerade nicht erreichbar. Ist WLAN oder mobiles Internet an?")

@@ -1,11 +1,13 @@
 package io.github.lightsongbook.ui
 
 import androidx.lifecycle.viewModelScope
+import android.view.KeyEvent
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.audio.LightAudio
 import com.thelightphone.sdk.audio.LightAudioPlayer
 import io.github.lightsongbook.core.Audio
+import io.github.lightsongbook.core.Wheel
 import io.github.lightsongbook.core.ChordPro
 import io.github.lightsongbook.core.CrashLog
 import io.github.lightsongbook.core.Library
@@ -18,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -370,6 +373,27 @@ class SongViewModel(
         loadShift()
         loadAudio()
     }
+
+    /** Wheel steps (+1 down, -1 up) for the song screen to scroll by. */
+    val wheel = MutableSharedFlow<Int>(extraBufferCapacity = 32)
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val dir = Wheel.direction(keyCode) ?: run {
+            Wheel.lastUnknownKey = keyCode
+            return super.onKeyDown(keyCode, event)
+        }
+        wheel.tryEmit(dir)
+        return true
+    }
+
+    override fun onKeyMultiple(keyCode: Int, repeatCount: Int, event: KeyEvent): Boolean {
+        val dir = Wheel.direction(keyCode) ?: return super.onKeyMultiple(keyCode, repeatCount, event)
+        repeat(repeatCount.coerceIn(1, 10)) { wheel.tryEmit(dir) }
+        return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
 
     override fun onScreenHide(screen: SimpleLightScreen<Unit>) {
         super.onScreenHide(screen)

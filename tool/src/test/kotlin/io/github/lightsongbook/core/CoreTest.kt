@@ -325,3 +325,14 @@ class UpdateCheckTest {
         assertEquals(name, UpdateCheck.CURRENT_VERSION, "UpdateCheck.CURRENT_VERSION muss zu lighttool.toml passen")
     }
 }
+
+class WheelTest {
+    @Test
+    fun mapsWheelKeys() {
+        assertEquals(1, Wheel.direction(20))
+        assertEquals(-1, Wheel.direction(19))
+        assertEquals(1, Wheel.direction(220))
+        assertEquals(-1, Wheel.direction(221))
+        assertNull(Wheel.direction(24)) // volume stays with LightOS
+    }
+}

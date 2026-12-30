@@ -53,6 +53,7 @@ Ausführlich: [Aufs Light Phone bringen](#aufs-light-phone-bringen).
   eine Aufnahme da ist – TEMPO. Die Zeile MP3 ist immer da: `START`/`PAUSE`, `‹10` und `…` zum
   Wechseln der Aufnahme, oder `ZUORDNEN`, wenn der Song noch keine hat. **VOLLBILD** zeigt nur noch den Text; ein Tipp
   darauf holt die Bedienung zurück.
+- **Rad an der Seite:** Im Song scrollt das Rad den Text, auch im Vollbild – ein Klick etwa drei Zeilen.
 - **Schriftgröße** unter SCHRIFT. **Auto-Scroll** mit ▶ unten; das Tempo (Stufe 1–15) stellst du
   unter SCROLL ein, es bleibt gespeichert. Tippen auf den Wert startet nur das Scrollen ohne Musik.
 - **Übe-Aufnahmen:** MP3s (auch M4A, WAV, OGG, FLAC) genauso über den WLAN-Import hochladen. Heißt die

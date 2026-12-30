@@ -29,6 +29,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import io.github.lightsongbook.core.Wheel
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
@@ -59,6 +70,9 @@ import kotlin.math.roundToInt
 
 /** Lyric font sizes for the A−/A+ buttons, in sp. */
 private val FONT_SIZES = listOf(13f, 15f, 17f, 20f, 23f, 27f)
+
+/** How far one click of the side wheel scrolls, in dp (about three lines). */
+private const val WHEEL_STEP_DP = 90f
 
 /** Auto-scroll speeds (levels 1–15), in dp per second. */
 private val SCROLL_SPEEDS_DP = listOf(3f, 4f, 5f, 6f, 8f, 10f, 12f, 15f, 18f, 22f, 27f, 33f, 40f, 50f, 62f)
@@ -256,10 +270,30 @@ class SongScreen(
         val audioName by viewModel.audioName.collectAsState()
         val message by viewModel.message.collectAsState()
         val removeArmed by viewModel.removeArmed.collectAsState()
+        val focus = remember { FocusRequester() }
+        val scope = rememberCoroutineScope()
+        val stepPx = with(LocalDensity.current) { WHEEL_STEP_DP.dp.toPx() }
+        // side wheel as key presses (via the view model) …
+        LaunchedEffect(scrollState) {
+            viewModel.wheel.collect { dir -> scrollState.animateScrollBy(dir * stepPx) }
+        }
+        LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         LightScrollView(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                // … or as rotary/scroll events, and key presses Compose sees first
+                .focusRequester(focus)
+                .onRotaryScrollEvent { e ->
+                    scope.launch { scrollState.scrollBy(e.verticalScrollPixels) }
+                    true
+                }
+                .onPreviewKeyEvent { e ->
+                    val dir = Wheel.direction(e.nativeKeyEvent.keyCode) ?: return@onPreviewKeyEvent false
+                    if (e.type == KeyEventType.KeyDown) viewModel.wheel.tryEmit(dir)
+                    true
+                }
+                .focusable()
                 .then(if (keepOn) Modifier.keepScreenOn() else Modifier)
                 .then(if (!controls) Modifier.lightClickable { viewModel.setFullscreen(false) } else Modifier)
                 .padding(start = 1f.gridUnitsAsDp()),
