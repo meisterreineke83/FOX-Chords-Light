@@ -1,5 +1,25 @@
 package io.github.lightsongbook.ui
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalDensity
+import com.thelightphone.sdk.ui.LightLazyScrollView
+import io.github.lightsongbook.core.Wheel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -217,4 +237,45 @@ fun SimpleLightScreen<*>.askText(
     ) { result ->
         if (result is LightTextEditResult.Submitted) onText(result.text)
     }
+}
+
+/**
+ * A list that the side wheel scrolls one row per click: wheel clicks arrive as key presses
+ * (through the screen's onKeyDown and [Wheel.press]) or as rotary events when focused.
+ */
+@Composable
+fun WheelLazyList(
+    modifier: Modifier = Modifier,
+    uniformItemHeightGridUnits: Float,
+    content: LazyListScope.() -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val stepPx = with(LocalDensity.current) { uniformItemHeightGridUnits.gridUnitsAsDp().toPx() }
+    LightLazyScrollView(
+        modifier = modifier.wheelScroll(listState, stepPx, Wheel.steps),
+        listState = listState,
+        uniformItemHeightGridUnits = uniformItemHeightGridUnits,
+        content = content,
+    )
+}
+
+/** Scrolls [state] by [stepPx] per wheel step from [steps], rotary events and wheel keys. */
+@Composable
+fun Modifier.wheelScroll(state: ScrollableState, stepPx: Float, steps: MutableSharedFlow<Int>): Modifier {
+    val focus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(state) { steps.collect { dir -> state.animateScrollBy(dir * stepPx) } }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    return this
+        .focusRequester(focus)
+        .onRotaryScrollEvent { e ->
+            scope.launch { state.scrollBy(e.verticalScrollPixels) }
+            true
+        }
+        .onPreviewKeyEvent { e ->
+            val dir = Wheel.direction(e.nativeKeyEvent.keyCode) ?: return@onPreviewKeyEvent false
+            if (e.type == KeyEventType.KeyDown) steps.tryEmit(dir)
+            true
+        }
+        .focusable()
 }

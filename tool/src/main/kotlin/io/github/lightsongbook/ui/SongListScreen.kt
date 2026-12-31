@@ -1,5 +1,7 @@
 package io.github.lightsongbook.ui
 
+import io.github.lightsongbook.core.Wheel
+import android.view.KeyEvent
 import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,7 +17,6 @@ import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
-import com.thelightphone.sdk.ui.LightLazyScrollView
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.gridUnitsAsDp
@@ -37,6 +38,11 @@ class SongListViewModel : LightViewModel<Unit>() {
 
 class SongListScreen(sealedActivity: SealedLightActivity) :
     LightScreen<Unit, SongListViewModel>(sealedActivity) {
+
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
 
     override val viewModelClass: Class<SongListViewModel>
         get() = SongListViewModel::class.java
@@ -71,7 +77,7 @@ class SongListScreen(sealedActivity: SealedLightActivity) :
             if (results.isEmpty()) {
                 HintText(if (query.isEmpty()) "Noch keine Songs importiert." else "Keine Treffer.")
             } else {
-                LightLazyScrollView(
+                WheelLazyList(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),

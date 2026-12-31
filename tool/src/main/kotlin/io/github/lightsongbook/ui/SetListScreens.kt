@@ -1,5 +1,7 @@
 package io.github.lightsongbook.ui
 
+import io.github.lightsongbook.core.Wheel
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +24,6 @@ import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcon
 import com.thelightphone.sdk.ui.LightIconConfiguration
 import com.thelightphone.sdk.ui.LightIcons
-import com.thelightphone.sdk.ui.LightLazyScrollView
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.gridUnitsAsDp
@@ -53,6 +54,11 @@ private fun setDetail(set: SetList): String {
 class SetListsScreen(sealedActivity: SealedLightActivity) :
     LightScreen<Unit, LibraryViewModel>(sealedActivity) {
 
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
+
     override val viewModelClass: Class<LibraryViewModel>
         get() = LibraryViewModel::class.java
 
@@ -70,7 +76,7 @@ class SetListsScreen(sealedActivity: SealedLightActivity) :
             if (library.sets.isEmpty()) {
                 HintText("Noch keine Setlists. Mit + legst du eine eigene an; Setlists aus Songbook Pro kommen mit dem Backup.")
             } else {
-                LightLazyScrollView(
+                WheelLazyList(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
@@ -111,6 +117,11 @@ class SetDetailScreen(
     private val setId: String,
     private val startEditing: Boolean = false,
 ) : LightScreen<Unit, SetDetailViewModel>(sealedActivity) {
+
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
 
     override val viewModelClass: Class<SetDetailViewModel>
         get() = SetDetailViewModel::class.java
@@ -174,7 +185,7 @@ class SetDetailScreen(
                 )
                 return@ToolScaffold
             }
-            LightLazyScrollView(
+            WheelLazyList(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
@@ -283,6 +294,11 @@ class SetDetailScreen(
 class SongPickerScreen(sealedActivity: SealedLightActivity) :
     LightScreen<String, SongPickerViewModel>(sealedActivity) {
 
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
+
     override val viewModelClass: Class<SongPickerViewModel>
         get() = SongPickerViewModel::class.java
 
@@ -313,7 +329,7 @@ class SongPickerScreen(sealedActivity: SealedLightActivity) :
                         .padding(horizontal = 1f.gridUnitsAsDp(), vertical = 0.5f.gridUnitsAsDp()),
                 )
             }
-            LightLazyScrollView(
+            WheelLazyList(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),

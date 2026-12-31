@@ -1,5 +1,7 @@
 package io.github.lightsongbook.ui
 
+import io.github.lightsongbook.core.Wheel
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -13,7 +15,6 @@ import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
-import com.thelightphone.sdk.ui.LightLazyScrollView
 import io.github.lightsongbook.core.SongbookRepository
 
 /** Result of the recording picker. */
@@ -29,12 +30,17 @@ class AudioPickerScreen(
     private val current: String?,
 ) : SimpleLightScreen<AudioChoice>(sealedActivity) {
 
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
+
     @Composable
     override fun Content() {
         val files by SongbookRepository.audioFiles.collectAsState()
 
         ToolScaffold(title = "MP3", subtitle = songTitle, onBack = { goBack() }) {
-            LightLazyScrollView(
+            WheelLazyList(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
@@ -83,6 +89,11 @@ class AudioListViewModel : LightViewModel<Unit>() {
 class AudioListScreen(sealedActivity: SealedLightActivity) :
     LightScreen<Unit, AudioListViewModel>(sealedActivity) {
 
+    // side wheel: scroll the list
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) = Wheel.press(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent) = Wheel.direction(keyCode) != null || super.onKeyUp(keyCode, event)
+
     override val viewModelClass: Class<AudioListViewModel>
         get() = AudioListViewModel::class.java
 
@@ -98,7 +109,7 @@ class AudioListScreen(sealedActivity: SealedLightActivity) :
                 HintText("Noch keine MP3s. Lade sie auf der Startseite über das Zahnrad → IMPORT hoch, genau wie das Backup.")
                 return@ToolScaffold
             }
-            LightLazyScrollView(
+            WheelLazyList(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),

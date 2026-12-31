@@ -24,6 +24,19 @@ object Wheel {
         else -> null
     }
 
+    /** Wheel steps for list screens (the song screen has its own). */
+    val steps = kotlinx.coroutines.flow.MutableSharedFlow<Int>(extraBufferCapacity = 32)
+
+    /** Handles a key press on a list screen; false if it isn't a wheel key. */
+    fun press(keyCode: Int): Boolean {
+        val dir = direction(keyCode) ?: run {
+            lastUnknownKey = keyCode
+            return false
+        }
+        steps.tryEmit(dir)
+        return true
+    }
+
     /** Last key code no part of the tool used (shown on the VERSION screen). */
     @Volatile
     var lastUnknownKey: Int? = null
