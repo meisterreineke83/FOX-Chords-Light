@@ -333,6 +333,9 @@ class WheelTest {
         assertEquals(-1, Wheel.direction(19))
         assertEquals(1, Wheel.direction(220))
         assertEquals(-1, Wheel.direction(221))
+        assertEquals(1, Wheel.direction(318)) // LP3 wheel down
+        assertEquals(-1, Wheel.direction(317)) // LP3 wheel up
+        assertNull(Wheel.direction(319)) // wheel click stays with LightOS (flashlight)
         assertNull(Wheel.direction(24)) // volume stays with LightOS
     }
 }
